@@ -1,0 +1,85 @@
+ORGANIZATION_BLOCK MAIN:OB1
+TITLE=PROGRAM COMMENTS
+BEGIN
+Network 1 
+// Latches the system enable flag M0.0 when the start button I0.0 is activated, allowing the control logic to run.
+LD     I0.0
+=      M0.0
+
+Network 2 // Temperature LOW - > Heating
+// When the system is enabled and low temperature I1.0 is detected, the heater Q0.0 is turned on and ventilation Q0.1 and temperature OK indication Q0.4 are reset.
+LD     M0.0
+A      I1.0
+=      Q0.0
+R      Q0.1, 1
+R      Q0.4, 1
+Network 3 // Temperature Normal
+// When the system is enabled and normal temperature I1.1 is detected, the temperature OK indicator Q0.4 is turned on and both the heater Q0.0 and ventilation Q0.1 are turned off.
+LD     M0.0
+A      I1.1
+=      Q0.4
+R      Q0.0, 1
+R      Q0.1, 1
+Network 4 // Ventilation timer
+// When the system is enabled and high temperature I1.2 is detected, an on-delay timer T37 is started to control cyclic ventilation operation.
+LD     M0.0
+A      I1.2
+AW<=   T37, 40
+TON    T37, 1
+
+Network 5 
+// Compares the elapsed time of timer T37 and sets internal flag M1.0 when the defined time condition is met.
+LDW<=  T37, 25
+=      M1.0
+Network 6 // Temperature HIGH -> Ventilation
+// When the system is enabled, high temperature I1.2 is present and timer flag M1.0 is active, the ventilation fan Q0.1 is turned on while the heater Q0.0 and temperature OK indicator Q0.4 are reset.
+LD     M0.0
+A      I1.2
+A      M1.0
+=      Q0.1
+R      Q0.0, 1
+R      Q0.4, 1
+Network 7 // Humidity LOW -> activate humidifier
+// When the system is enabled and low humidity I1.3 is detected, the humidifier Q0.2 is activated and the dehumidifier Q0.3 and humidity OK indicator Q0.5 are reset.
+LD     M0.0
+A      I1.3
+=      Q0.2
+R      Q0.3, 1
+R      Q0.5, 1
+Network 8 // Humidity normal
+// When the system is enabled and normal humidity I1.4 is detected, the humidity OK indicator Q0.5 is turned on and both humidity control devices Q0.2 and Q0.3 are turned off.
+LD     M0.0
+A      I1.4
+=      Q0.5
+R      Q0.2, 1
+R      Q0.3, 1
+Network 9 // Humidity HIGH -> dehumidify
+// When the system is enabled and high humidity I1.5 is detected, the dehumidifier Q0.3 is activated while the humidifier Q0.2 and humidity OK indicator Q0.5 are reset.
+LD     M0.0
+A      I1.5
+=      Q0.3
+R      Q0.2, 1
+R      Q0.5, 1
+Network 10 // Heater fault
+// When a heater fault input I0.6 is detected, the heater Q0.0 is immediately turned off and the alarm indicator Q0.6 is activated.
+LD     I0.6
+R      Q0.0, 1
+=      Q0.6
+Network 11 // Fan Fault
+// When a fan fault input I0.7 is detected, the backup fan Q0.7 is activated and the alarm indicator Q0.6 is turned on.
+LD     I0.7
+=      Q0.7
+=      Q0.6
+END_ORGANIZATION_BLOCK
+SUBROUTINE_BLOCK SBR_0:SBR0
+TITLE=SUBROUTINE COMMENTS
+BEGIN
+Network 1 // Network Title
+// Network Comment
+END_SUBROUTINE_BLOCK
+INTERRUPT_BLOCK INT_0:INT0
+TITLE=INTERRUPT ROUTINE COMMENTS
+BEGIN
+Network 1 // Network Title
+// Network Comment
+END_INTERRUPT_BLOCK
